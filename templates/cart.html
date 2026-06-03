@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}My Cart — SwiftCart{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="page-header">
+    <h1>🛍 Your Cart</h1>
+    <p>Review your items before checkout</p>
+  </div>
+
+  {% if items %}
+
+    <div class="cart-layout">
+
+      <!-- ── Left: item table ─────────────────────────────────── -->
+      <div class="cart-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Unit Price</th>
+              <th>Qty</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td class="item-name">{{ item.name }}</td>
+              <td class="item-price">₹{{ "%.2f"|format(item.price) }}</td>
+              <td>{{ item.qty }}</td>
+              <td class="item-subtotal">₹{{ "%.2f"|format(item.subtotal) }}</td>
+              <td>
+                <form method="POST"
+                      action="{{ url_for('remove_from_cart', product_id=item.product_id) }}">
+                  <button class="btn btn-primary btn-lg" type="submit">✕</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ── Right: order summary ─────────────────────────────── -->
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        <div class="divider"></div>
+
+        {% for item in items %}
+        <div class="summary-row">
+          <span>{{ item.name }} × {{ item.qty }}</span>
+          <span>₹{{ "%.2f"|format(item.subtotal) }}</span>
+        </div>
+        {% endfor %}
+
+        <div class="summary-row total">
+          <span>Total</span>
+          <span>₹{{ "%.2f"|format(grand_total) }}</span>
+        </div>
+        <div class="payment-method">
+  <label>
+    <input type="radio" name="payment" value="cod" checked>
+    Cash on Delivery
+  </label>
+  <label>
+    <input type="radio" name="payment" value="upi">
+    UPI
+  </label>
+</div>
+<!-- UPI QR Modal -->
+<div id="upi-modal" class="upi-modal" style="display:none;">
+  <div class="upi-content">
+    <h3>Scan & Pay (UPI)</h3>
+    <img src="{{ url_for('static', filename='qr.png') }}" alt="UPI QR" />
+    <p>Scan using any UPI app</p>
+    <button type="button" onclick="closeUPI()">Done</button>
+  </div>
+</div>
+
+        <!-- ACID checkout button -->
+        <form method="POST" action="{{ url_for('checkout') }}" id="checkout-form" onsubmit="return handlePayment(event)">
+          <!-- 🎟 Coupon -->
+  <div class="coupon-box" style="margin-bottom:0.8rem;">
+    <input type="text" name="coupon" placeholder="Enter coupon code">
+  </div>
+          <button class="btn btn-primary btn-lg" type="submit" style="width:100%">
+            🔒 Secure Checkout
+          </button>
+        </form>
+
+        <form method="POST" action="{{ url_for('clear_cart') }}">
+          <button class="btn btn-outline" type="submit" style="width:100%;margin-top:.5rem;">
+            🗑 Clear Cart
+          </button>
+        </form>
+
+        <p style="font-size:.75rem;color:var(--text-3);text-align:center;margin-top:.5rem;">
+          Atomic transaction · price snapshot · auto-rollback
+        </p>
+      </div>
+
+    </div>
+
+  {% else %}
+
+    <div class="empty-cart">
+      <div class="icon">🛒</div>
+      <h2>Your cart is empty</h2>
+      <p>Head to the products page to add items.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg"
+         style="margin-top:1.5rem;display:inline-flex;">
+        Browse Products
+      </a>
+    </div>
+
+  {% endif %}
+
+</div>
+<script>
+let checkoutForm = null;
+
+function handlePayment(e) {
+  const selected = document.querySelector('input[name="payment"]:checked').value;
+
+  if (selected === "upi") {
+    e.preventDefault();
+    checkoutForm = e.target;
+    document.getElementById("upi-modal").style.display = "flex";
+    return false;
+  }
+  return true;
+}
+
+function closeUPI() {
+  document.getElementById("upi-modal").style.display = "none";
+
+  if (checkoutForm) {
+    checkoutForm.submit();
+  }
+}
+</script>
+{% endblock %}

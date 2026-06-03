@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if error %}Order Failed{% else %}Order Confirmed{% endif %} — SwiftCart
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  {% if error %}
+  <!-- ══ FAILURE / ROLLBACK ════════════════════════════════════════ -->
+  <div class="confirm-card error-card">
+
+    <div class="confirm-icon">❌</div>
+    <h1>Checkout Failed</h1>
+    <p>Your transaction was automatically rolled back — no stock was deducted and no order was created.</p>
+
+    <div class="rollback-notice">
+      🔄 <strong>ROLLBACK executed</strong> &mdash; {{ error }}
+    </div>
+
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('cart') }}" class="btn btn-outline btn-lg">← Back to Cart</a>
+      <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">Browse Products</a>
+    </div>
+
+    <!-- ACID explanation box -->
+    <div style="margin-top:2rem;background:var(--surface-2);border-radius:var(--radius-sm);
+                padding:1rem 1.25rem;text-align:left;border:1px solid var(--border);">
+      <p style="font-size:.8rem;color:var(--text-2);line-height:1.7;">
+        <strong style="color:var(--text-1);">Why did this happen?</strong><br>
+        SwiftCart uses a MySQL <code>START TRANSACTION … ROLLBACK</code> block.
+        If <em>any</em> item in your cart has insufficient stock, the entire operation
+        is cancelled — keeping your inventory perfectly consistent (ACID compliance).
+      </p>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- ══ SUCCESS / COMMIT ══════════════════════════════════════════ -->
+  <div class="confirm-card">
+
+    <div class="confirm-icon">✅</div>
+    <h1>Order Confirmed!</h1>
+    <p>✅ Payment successful! Your order will be delivered within the expected delivery time.</p>
+
+    
+
+    <!-- Order line items -->
+    <div class="order-list">
+      {% for o in orders %}
+      <div class="order-list-item">
+        <div>
+          <div style="font-weight:600;">{{ o.name }}</div>
+          <div style="font-size:.78rem;color:var(--text-3);">
+            Order #{{ o.order_id }} &bull; {{ o.qty }} × ₹{{ "%.2f"|format(o.price) }}
+            <span style="color:var(--text-3);font-size:.72rem;">(price snapshot)</span>
+          </div>
+        </div>
+        <span style="color:var(--accent);font-weight:700;">₹{{ "%.2f"|format(o.subtotal) }}</span>
+      </div>
+      {% endfor %}
+      {% if discount > 0 %}
+<div class="summary-row">
+  <span>Discount ({{ coupon }})</span>
+  <span>-₹{{ "%.2f"|format(discount) }}</span>
+</div>
+{% endif %}
+      <div class="order-total-row">
+        <span>Grand Total</span>
+        <span>₹{{ "%.2f"|format(total) }}</span>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">Continue Shopping</a>
+    </div>
+
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

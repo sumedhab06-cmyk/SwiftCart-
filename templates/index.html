@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Products — SwiftCart{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="page-header">
+    <h1>🏪 Our Products</h1>
+    <p>Shop smarter. Faster. Better — only with SwiftCart.</p>
+  </div>
+  <!-- 🔍 SEARCH BAR (ADD HERE) -->
+<form method="GET" action="{{ url_for('index') }}" class="search-bar">
+  <input type="text" name="q" placeholder="Search products..." value="{{ request.args.get('q', '') }}">
+  <button type="submit">🔍</button>
+</form>
+
+  <div class="offer-banner">
+  🔥 <strong>Limited Offer:</strong> Get 20% OFF on all items today!
+  <span class="offer-code">Use code: SWIFT20</span>
+</div>
+
+  {% if products %}
+    <div class="product-grid">
+      {% for p in products %}
+        {% set in_cart = (p.product_id | string) in (session.get('cart', {})) %}
+        <div class="product-card">
+
+          <div class="product-icon">
+            {% if p.category == 'Electronics' %}📱
+            {% elif p.category == 'Clothing' %}👕
+            {% elif p.category == 'Food' %}🍎
+            {% elif p.category == 'Books' %}📚
+            {% elif p.category == 'Furniture' %}🪑
+            {% else %}📦{% endif %}
+          </div>
+
+          {% if p.category %}
+            <span class="category-pill">{{ p.category }}</span>
+          {% endif %}
+
+          <div class="product-name">{{ p.name }}</div>
+          <div class="product-desc">{{ p.description or 'No description available.' }}</div>
+
+          <div class="product-meta">
+            <span class="product-price">₹{{ "%.2f"|format(p.price) }}</span>
+            <span class="product-stock
+              {% if p.stock_qty == 0 %}out
+              {% elif p.stock_qty < 5 %}low{% endif %}">
+              {% if p.stock_qty == 0 %}🔴 Out of stock
+              {% elif p.stock_qty < 5 %}🟡 Only {{ p.stock_qty }} left
+              {% else %}🟢 {{ p.stock_qty }} in stock{% endif %}
+            </span>
+          </div>
+          <!-- 👉 ADD THIS HERE -->
+<div class="delivery-time">
+  🚚 Delivery in 2–4 days
+</div>
+<!-- ⭐ Reviews -->
+<div class="reviews">
+  {% for r in p.reviews %}
+    <div class="review">
+      ⭐ {{ r.rating }} — {{ r.review_text }}
+    </div>
+  {% endfor %}
+</div>
+
+<!-- ✍️ Add Review -->
+<form method="POST" action="{{ url_for('add_review', product_id=p.product_id) }}" class="review-form">
+  <select name="rating" required>
+    <option value="">Rating</option>
+    <option>5</option>
+    <option>4</option>
+    <option>3</option>
+    <option>2</option>
+    <option>1</option>
+  </select>
+
+  <input type="text" name="comment" placeholder="Write a review..." required>
+
+  <button class="btn btn-outline">Submit</button>
+</form>
+
+          {% if p.stock_qty > 0 %}
+            <div class="add-form">
+
+  <!-- Cart Form -->
+  <form method="POST"
+    action="{{ url_for('add_to_cart', product_id=p.product_id) }}">
+
+    <input class="qty-input" type="number" name="quantity"
+      value="1" min="1" max="{{ p.stock_qty }}" id="qty-{{ p.product_id }}" />
+
+    <button class="btn btn-primary" type="submit"
+      {% if in_cart %}style="background:var(--accent-dark)"{% endif %}>
+      {% if in_cart %}✔ Update Cart{% else %}+ Add{% endif %}
+    </button>
+
+  </form>
+
+  <!-- ❤️ Wishlist Form (ADD HERE) -->
+  <form method="POST"
+    action="{{ url_for('add_to_wishlist', product_id=p.product_id) }}">
+
+    <button type="submit" class="btn btn-outline">❤️</button>
+
+  </form>
+
+</div>
+          {% else %}
+            <button class="btn btn-outline" disabled>Out of Stock</button>
+          {% endif %}
+
+        </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <div class="empty-cart">
+      <div class="icon">📦</div>
+      <h2>No products found</h2>
+      <p>Add some rows to the <code>Products</code> table to get started.</p>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

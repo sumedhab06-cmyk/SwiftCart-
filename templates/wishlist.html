@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2>Your Wishlist ❤️</h2>
+
+  {% if items %}
+    {% for item in items %}
+      <div class="product-card">
+        <div class="product-name">{{ item.name }}</div>
+        <div class="product-price">₹{{ item.price }}</div>
+
+        <form method="POST" action="{{ url_for('remove_from_wishlist', product_id=item.product_id) }}">
+          <button class="btn btn-danger">Remove</button>
+        </form>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No items in wishlist.</p>
+  {% endif %}
+</div>
+{% endblock %}

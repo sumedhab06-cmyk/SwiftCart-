@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SwiftCart{% endblock %}</title>
+  <meta name="description" content="SwiftCart — an inventory-aware shopping cart system with ACID-compliant checkout." />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="{{ url_for('index') }}" class="navbar-brand">
+    <div class="logo-icon">🛒</div>
+    SwiftCart
+  </a>
+
+  <div class="navbar-links">
+    <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>
+      Products
+    </a>
+    <a href="{{ url_for('wishlist') }}">❤️ Wishlist</a>
+    <a href="{{ url_for('history') }}">📦 History</a>
+    {% set cart_count = session.get('cart', {})|length %}
+    <a href="{{ url_for('cart') }}" class="cart-badge"
+       {% if request.endpoint == 'cart' %}style="border-color:var(--accent)"{% endif %}>
+      🛍 Cart
+      {% if cart_count > 0 %}
+        <span class="count">{{ cart_count }}</span>
+      {% endif %}
+    </a>
+  </div>
+</nav>
+
+<!-- ── Flash messages ─────────────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">
+          {% if category == 'success' %}✅{% else %}⚠️{% endif %}
+          {{ msg }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── Page content ───────────────────────────────────────────── -->
+{% block content %}{% endblock %}
+
+<!-- ── Footer ────────────────────────────────────────────────── -->
+<footer>
+  SwiftCart &mdash; Database Systems Project &bull; ACID-Compliant Inventory System
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2>Order History 🧾</h2>
+
+  {% if orders %}
+    {% for o in orders %}
+      <div class="product-card">
+        <div class="product-name">{{ o.name }}</div>
+        <div>Qty: {{ o.quantity }}</div>
+        <div>₹{{ o.price_snapshot }}</div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No past orders.</p>
+  {% endif %}
+</div>
+{% endblock %}
